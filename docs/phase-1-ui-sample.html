@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Phase 1 visual direction for Manvendra's AI-powered frontend portfolio.">
+  <title>Manvendra — AI Portfolio UI Direction</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #070907;
+      --ink-soft: #0e120f;
+      --panel: #121713;
+      --panel-raised: #171d18;
+      --line: rgba(230, 239, 231, 0.14);
+      --line-strong: rgba(230, 239, 231, 0.24);
+      --text: #edf5ee;
+      --muted: #9ba79d;
+      --faint: #6e7970;
+      --signal: #b8ff63;
+      --signal-soft: rgba(184, 255, 99, 0.12);
+      --paper: #f4f2eb;
+      --paper-ink: #172019;
+      --danger: #ff8b7a;
+      --radius-sm: 12px;
+      --radius-md: 20px;
+      --radius-lg: 30px;
+      --page: min(1180px, calc(100% - 40px));
+      --shadow: 0 28px 80px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(circle at 78% 8%, rgba(184, 255, 99, 0.07), transparent 28rem),
+        var(--ink);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    ::selection { color: var(--ink); background: var(--signal); }
+
+    .skip-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 100;
+      transform: translateY(-160%);
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: var(--signal);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid transparent;
+      background: rgba(7, 9, 7, 0.78);
+      backdrop-filter: blur(18px);
+      transition: border-color 180ms ease;
+    }
+    .site-header.is-scrolled { border-color: var(--line); }
+    .nav {
+      width: var(--page);
+      height: 72px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--signal);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 160ms ease;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 9px 14px;
+      color: var(--text) !important;
+    }
+    .nav-cta::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--signal);
+      box-shadow: 0 0 16px var(--signal);
+    }
+
+    main { overflow: clip; }
+    .hero {
+      width: var(--page);
+      min-height: 720px;
+      margin: 0 auto;
+      padding: 76px 0 88px;
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(410px, 1.08fr);
+      align-items: center;
+      gap: clamp(44px, 7vw, 104px);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 26px;
+      color: var(--signal);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: "//"; color: var(--faint); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      max-width: 680px;
+      margin-bottom: 24px;
+      font-size: clamp(48px, 6.2vw, 84px);
+      line-height: 0.98;
+      letter-spacing: -0.065em;
+      font-weight: 650;
+    }
+    .hero-accent { color: var(--signal); }
+    .hero-copy {
+      max-width: 570px;
+      margin-bottom: 32px;
+      color: var(--muted);
+      font-size: clamp(17px, 1.8vw, 20px);
+      line-height: 1.65;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .button {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 0 19px;
+      background: transparent;
+      color: var(--text);
+      text-decoration: none;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+    .button:hover { transform: translateY(-2px); border-color: rgba(230, 239, 231, 0.42); }
+    .button-primary { border-color: var(--signal); background: var(--signal); color: var(--ink); font-weight: 700; }
+    .button-primary:hover { border-color: var(--signal); background: #c7ff83; }
+    .arrow { transition: transform 160ms ease; }
+    .button:hover .arrow { transform: translateX(3px); }
+
+    .assistant-wrap { position: relative; }
+    .assistant-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -28px;
+      z-index: -1;
+      background: radial-gradient(circle, rgba(184, 255, 99, 0.13), transparent 64%);
+      filter: blur(18px);
+    }
+    .assistant {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(145deg, rgba(23, 29, 24, 0.98), rgba(12, 16, 13, 0.98));
+      box-shadow: var(--shadow);
+    }
+    .assistant::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(120deg, rgba(255, 255, 255, 0.04), transparent 34%);
+    }
+    .assistant-header {
+      position: relative;
+      z-index: 1;
+      padding: 19px 21px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .assistant-identity { display: flex; align-items: center; gap: 12px; }
+    .assistant-orb {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      border: 1px solid rgba(184, 255, 99, 0.35);
+      background: var(--signal-soft);
+      color: var(--signal);
+      font-size: 17px;
+    }
+    .assistant-title { margin: 0; font-size: 14px; font-weight: 700; }
+    .assistant-subtitle { margin: 2px 0 0; color: var(--faint); font-size: 12px; }
+    .status { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); }
+    .assistant-body { position: relative; z-index: 1; padding: 22px; }
+    .message {
+      min-height: 154px;
+      margin-bottom: 20px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.025);
+      color: #d6dfd8;
+      line-height: 1.65;
+    }
+    .message-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      color: var(--signal);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .source {
+      margin-top: 14px;
+      color: var(--faint);
+      font-size: 12px;
+    }
+    .suggestions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .suggestion {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 11px;
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--muted);
+      font-size: 12px;
+      transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+    .suggestion:hover, .suggestion[aria-pressed="true"] {
+      border-color: rgba(184, 255, 99, 0.5);
+      background: var(--signal-soft);
+      color: var(--text);
+    }
+    .ask-row { display: grid; grid-template-columns: 1fr auto; gap: 9px; }
+    .ask-input {
+      min-width: 0;
+      height: 50px;
+      border: 1px solid var(--line-strong);
+      border-radius: 15px;
+      padding: 0 15px;
+      outline: none;
+      background: var(--ink-soft);
+      color: var(--text);
+    }
+    .ask-input::placeholder { color: var(--faint); }
+    .ask-input:focus { border-color: rgba(184, 255, 99, 0.66); box-shadow: 0 0 0 3px var(--signal-soft); }
+    .ask-button {
+      width: 50px;
+      height: 50px;
+      border: 0;
+      border-radius: 15px;
+      background: var(--signal);
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .proof-bar { border-block: 1px solid var(--line); background: var(--ink-soft); }
+    .proof-inner {
+      width: var(--page);
+      margin: 0 auto;
+      min-height: 94px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 42px;
+    }
+    .proof-label { color: var(--faint); font-family: "SFMono-Regular", Consolas, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .proof-list { display: flex; align-items: center; justify-content: space-between; gap: 26px; color: var(--muted); }
+    .proof-list span { white-space: nowrap; }
+
+    .section { width: var(--page); margin: 0 auto; padding: 116px 0; }
+    .section-heading {
+      display: grid;
+      grid-template-columns: minmax(180px, 0.36fr) 1fr;
+      gap: 40px;
+      align-items: start;
+      margin-bottom: 48px;
+    }
+    .section-number { color: var(--signal); font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; }
+    .section-heading h2 {
+      max-width: 760px;
+      margin-bottom: 12px;
+      font-size: clamp(36px, 5vw, 60px);
+      line-height: 1.04;
+      letter-spacing: -0.05em;
+      font-weight: 650;
+    }
+    .section-heading p { max-width: 650px; margin-bottom: 0; color: var(--muted); font-size: 17px; }
+
+    .work-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 18px; }
+    .project {
+      min-height: 470px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--panel);
+      transition: transform 200ms ease, border-color 200ms ease;
+    }
+    .project:hover { transform: translateY(-4px); border-color: var(--line-strong); }
+    .project-visual {
+      min-height: 255px;
+      padding: 26px;
+      display: grid;
+      place-items: center;
+      border-bottom: 1px solid var(--line);
+      background:
+        linear-gradient(rgba(184, 255, 99, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(184, 255, 99, 0.04) 1px, transparent 1px),
+        #0d110e;
+      background-size: 28px 28px;
+    }
+    .mini-window {
+      width: min(100%, 470px);
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      background: var(--panel-raised);
+      box-shadow: 0 18px 55px rgba(0, 0, 0, 0.35);
+    }
+    .mini-window-top { height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+    .mini-window-top i { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
+    .mini-window-body { padding: 18px; }
+    .code-line { height: 7px; margin-bottom: 10px; border-radius: 999px; background: rgba(237, 245, 238, 0.13); }
+    .code-line.signal { width: 74%; background: rgba(184, 255, 99, 0.46); }
+    .code-line.short { width: 42%; }
+    .code-line.medium { width: 62%; }
+    .project-copy { flex: 1; padding: 26px; }
+    .project-type { margin-bottom: 11px; color: var(--signal); font-family: "SFMono-Regular", Consolas, monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .project h3 { margin-bottom: 10px; font-size: 25px; letter-spacing: -0.03em; }
+    .project p { margin-bottom: 22px; color: var(--muted); }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { border: 1px solid var(--line); border-radius: 999px; padding: 6px 9px; color: var(--faint); font-size: 11px; }
+    .feature-visual { background: var(--paper); color: var(--paper-ink); }
+    .feature-map { width: min(100%, 390px); display: grid; grid-template-columns: 0.75fr 1fr; gap: 12px; }
+    .feature-rail, .feature-main { border: 1px solid rgba(23, 32, 25, 0.16); border-radius: 14px; background: rgba(255, 255, 255, 0.55); }
+    .feature-rail { min-height: 175px; padding: 13px; }
+    .feature-main { min-height: 175px; padding: 15px; }
+    .feature-chip { height: 9px; margin-bottom: 9px; border-radius: 999px; background: rgba(23, 32, 25, 0.12); }
+    .feature-chip.active { background: #45664f; }
+    .feature-block { height: 50px; margin-bottom: 10px; border-radius: 10px; background: rgba(23, 32, 25, 0.08); }
+
+    .evidence { border-block: 1px solid var(--line); background: var(--ink-soft); }
+    .evidence .section { padding-block: 104px; }
+    .evidence-layout { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 72px; align-items: start; }
+    .evidence-intro h2 { margin-bottom: 18px; font-size: clamp(36px, 5vw, 58px); line-height: 1.04; letter-spacing: -0.05em; }
+    .evidence-intro p { color: var(--muted); }
+    .evidence-list { border-top: 1px solid var(--line); }
+    .evidence-item { padding: 24px 0; display: grid; grid-template-columns: 44px 1fr auto; gap: 16px; align-items: start; border-bottom: 1px solid var(--line); }
+    .evidence-index { color: var(--faint); font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; }
+    .evidence-item h3 { margin-bottom: 5px; font-size: 17px; }
+    .evidence-item p { margin-bottom: 0; color: var(--muted); font-size: 14px; }
+    .evidence-arrow { color: var(--signal); }
+
+    .contact {
+      width: var(--page);
+      margin: 0 auto;
+      padding: 120px 0 54px;
+      text-align: center;
+    }
+    .contact h2 { max-width: 850px; margin: 0 auto 22px; font-size: clamp(44px, 7vw, 82px); line-height: 1; letter-spacing: -0.06em; }
+    .contact p { max-width: 570px; margin: 0 auto 30px; color: var(--muted); font-size: 18px; }
+    footer { width: var(--page); margin: 0 auto; padding: 28px 0 40px; display: flex; justify-content: space-between; gap: 24px; border-top: 1px solid var(--line); color: var(--faint); font-size: 12px; }
+    .footer-links { display: flex; gap: 18px; }
+
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity 520ms ease, transform 520ms ease; }
+    .reveal.is-visible { opacity: 1; transform: none; }
+
+    @media (max-width: 900px) {
+      :root { --page: min(100% - 32px, 760px); }
+      .hero { grid-template-columns: 1fr; min-height: auto; padding-top: 54px; }
+      .hero-copy { max-width: 680px; }
+      .assistant-wrap { max-width: 680px; }
+      .proof-inner { grid-template-columns: 1fr; gap: 14px; padding: 22px 0; }
+      .proof-list { flex-wrap: wrap; justify-content: flex-start; }
+      .work-grid, .evidence-layout { grid-template-columns: 1fr; }
+      .project { min-height: 0; }
+    }
+
+    @media (max-width: 640px) {
+      :root { --page: calc(100% - 24px); }
+      .nav { height: 64px; }
+      .nav-links a:not(.nav-cta) { display: none; }
+      .hero { padding: 50px 0 68px; }
+      h1 { font-size: clamp(44px, 14vw, 62px); }
+      .hero-copy { font-size: 16px; }
+      .assistant-header, .assistant-body { padding-inline: 16px; }
+      .status { display: none; }
+      .message { min-height: 180px; }
+      .suggestions { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+      .suggestion { flex: 0 0 auto; }
+      .section { padding: 82px 0; }
+      .section-heading { grid-template-columns: 1fr; gap: 18px; }
+      .work-grid { gap: 14px; }
+      .project-visual { min-height: 215px; padding: 18px; }
+      .project-copy { padding: 21px; }
+      .feature-map { grid-template-columns: 0.65fr 1fr; }
+      .evidence-layout { gap: 42px; }
+      .evidence-item { grid-template-columns: 34px 1fr; }
+      .evidence-arrow { display: none; }
+      .contact { padding-top: 90px; }
+      footer { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <nav class="nav" aria-label="Primary navigation">
+      <a class="brand" href="#top" aria-label="Manvendra, home">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>Manvendra</span>
+      </a>
+      <div class="nav-links">
+        <a href="#work">Work</a>
+        <a href="#evidence">Engineering</a>
+        <a href="#about">About</a>
+        <a class="nav-cta" href="#contact">Available for opportunities</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-content reveal">
+        <div class="eyebrow">Frontend engineer · Bengaluru</div>
+        <h1>I build interfaces that make complex products feel <span class="hero-accent">simple.</span></h1>
+        <p class="hero-copy">I’m Manvendra, a frontend engineer focused on React, TypeScript, scalable UI architecture, and AI-powered product experiences.</p>
+        <div class="hero-actions">
+          <button class="button button-primary" id="focus-assistant" type="button">Ask my portfolio <span class="arrow" aria-hidden="true">↗</span></button>
+          <a class="button" href="#work">Explore selected work <span class="arrow" aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+
+      <div class="assistant-wrap reveal">
+        <section class="assistant" aria-label="Portfolio assistant demo">
+          <header class="assistant-header">
+            <div class="assistant-identity">
+              <div class="assistant-orb" aria-hidden="true">✦</div>
+              <div>
+                <p class="assistant-title">Ask Manvendra’s portfolio</p>
+                <p class="assistant-subtitle">Grounded in verified experience</p>
+              </div>
+            </div>
+            <div class="status"><span class="status-dot" aria-hidden="true"></span> Ready</div>
+          </header>
+
+          <div class="assistant-body">
+            <div class="message" id="assistant-message" aria-live="polite">
+              <div class="message-label">Portfolio AI</div>
+              <div id="answer-text">Ask about my experience, technical decisions, projects, or the kind of frontend problems I enjoy solving.</div>
+              <div class="source" id="answer-source">Sources appear with every verified answer.</div>
+            </div>
+
+            <div class="suggestions" aria-label="Suggested questions">
+              <button class="suggestion" type="button" data-answer="Manvendra combines frontend execution with product thinking. His work includes customer-facing product features at Rentomojo and a personal AI developer assistant." data-source="Sources: profile · selected work">Why hire Manvendra?</button>
+              <button class="suggestion" type="button" data-answer="His React experience is demonstrated through shipped features, component architecture, state decisions, and reusable UI patterns—not a self-rated percentage." data-source="Sources: experience · engineering evidence">React experience</button>
+              <button class="suggestion" type="button" data-answer="His AI Developer Assistant explores streaming responses, grounded context, resilient UI states, and the interaction design needed to make AI useful inside a developer workflow." data-source="Source: AI Developer Assistant case study">What did he build with AI?</button>
+            </div>
+
+            <form class="ask-row" id="assistant-form">
+              <label for="assistant-input" hidden>Ask about Manvendra</label>
+              <input class="ask-input" id="assistant-input" type="text" autocomplete="off" placeholder="Ask about experience or projects…">
+              <button class="ask-button" type="submit" aria-label="Send question">↑</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <aside class="proof-bar" aria-label="Core skills">
+      <div class="proof-inner">
+        <span class="proof-label">Core toolkit</span>
+        <div class="proof-list">
+          <span>React</span><span>TypeScript</span><span>Next.js</span><span>Design systems</span><span>Web performance</span><span>AI interfaces</span>
+        </div>
+      </div>
+    </aside>
+
+    <section class="section" id="work">
+      <header class="section-heading reveal">
+        <span class="section-number">01 / SELECTED WORK</span>
+        <div>
+          <h2>Products explained through decisions, not screenshots.</h2>
+          <p>One personal AI product and selected Rentomojo feature stories. The final copy will focus on your ownership, constraints, technical choices, and outcomes.</p>
+        </div>
+      </header>
+
+      <div class="work-grid">
+        <article class="project reveal">
+          <div class="project-visual" aria-hidden="true">
+            <div class="mini-window">
+              <div class="mini-window-top"><i></i><i></i><i></i></div>
+              <div class="mini-window-body">
+                <div class="code-line signal"></div>
+                <div class="code-line medium"></div>
+                <div class="code-line"></div>
+                <div class="code-line short"></div>
+                <div class="code-line medium"></div>
+              </div>
+            </div>
+          </div>
+          <div class="project-copy">
+            <div class="project-type">Personal product · Flagship case study</div>
+            <h3>AI Developer Assistant</h3>
+            <p>An intelligent development workspace designed around contextual answers, streaming interactions, and a focused frontend experience.</p>
+            <div class="tags"><span class="tag">Next.js</span><span class="tag">TypeScript</span><span class="tag">OpenAI</span><span class="tag">Streaming UI</span></div>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <div class="project-visual feature-visual" aria-hidden="true">
+            <div class="feature-map">
+              <div class="feature-rail">
+                <div class="feature-chip active"></div><div class="feature-chip"></div><div class="feature-chip"></div><div class="feature-chip"></div>
+              </div>
+              <div class="feature-main">
+                <div class="feature-block"></div><div class="feature-block"></div><div class="feature-chip"></div>
+              </div>
+            </div>
+          </div>
+          <div class="project-copy">
+            <div class="project-type">Rentomojo · Selected feature story</div>
+            <h3>Customer product experience</h3>
+            <p>A privacy-safe case study covering the problem, your frontend ownership, constraints, architecture, collaboration, and verified impact.</p>
+            <div class="tags"><span class="tag">React</span><span class="tag">Product UI</span><span class="tag">Architecture</span><span class="tag">Impact TBD</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="evidence" id="evidence">
+      <div class="section evidence-layout">
+        <div class="evidence-intro reveal">
+          <span class="section-number">02 / ENGINEERING EVIDENCE</span>
+          <h2>Show the thinking behind the interface.</h2>
+          <p>Skills are supported by real decisions and artifacts instead of percentage bars or a logo wall.</p>
+        </div>
+        <div class="evidence-list reveal">
+          <article class="evidence-item">
+            <span class="evidence-index">01</span>
+            <div><h3>Component architecture</h3><p>How complex features become maintainable UI boundaries.</p></div>
+            <span class="evidence-arrow" aria-hidden="true">↗</span>
+          </article>
+          <article class="evidence-item">
+            <span class="evidence-index">02</span>
+            <div><h3>State and data flow</h3><p>Choosing the simplest state model that fits the product.</p></div>
+            <span class="evidence-arrow" aria-hidden="true">↗</span>
+          </article>
+          <article class="evidence-item">
+            <span class="evidence-index">03</span>
+            <div><h3>Performance and resilience</h3><p>Loading, error, retry, responsiveness, and measurable improvements.</p></div>
+            <span class="evidence-arrow" aria-hidden="true">↗</span>
+          </article>
+          <article class="evidence-item">
+            <span class="evidence-index">04</span>
+            <div><h3>AI interaction design</h3><p>Streaming answers, context, citations, and honest fallback states.</p></div>
+            <span class="evidence-arrow" aria-hidden="true">↗</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="about">
+      <span class="section-number">03 / ABOUT + CONTACT</span>
+      <h2>Building the web one thoughtful interaction at a time.</h2>
+      <p>A short human introduction will live here, followed by your preferred roles, résumé, GitHub, LinkedIn, and direct contact.</p>
+      <a class="button button-primary" href="mailto:your-email@example.com">Start a conversation <span class="arrow" aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <span>© <span id="year"></span> Manvendra</span>
+    <div class="footer-links"><a href="#">LinkedIn</a><a href="#">GitHub</a><a href="#">Résumé</a></div>
+  </footer>
+
+  <script>
+    const header = document.getElementById('site-header');
+    const answerText = document.getElementById('answer-text');
+    const answerSource = document.getElementById('answer-source');
+    const assistantInput = document.getElementById('assistant-input');
+    const suggestions = Array.from(document.querySelectorAll('.suggestion'));
+
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('is-scrolled', window.scrollY > 12);
+    }, { passive: true });
+
+    suggestions.forEach((button) => {
+      button.setAttribute('aria-pressed', 'false');
+      button.addEventListener('click', () => {
+        suggestions.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        answerText.textContent = button.dataset.answer;
+        answerSource.textContent = button.dataset.source;
+      });
+    });
+
+    document.getElementById('assistant-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!assistantInput.value.trim()) return assistantInput.focus();
+      suggestions.forEach((item) => item.setAttribute('aria-pressed', 'false'));
+      answerText.textContent = 'This Phase 1 prototype demonstrates the response state. In the real build, this question will be sent to a secure Next.js route and answered only from verified portfolio data.';
+      answerSource.textContent = 'Prototype response · AI connection comes in Phase 4';
+    });
+
+    document.getElementById('focus-assistant').addEventListener('click', () => assistantInput.focus());
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
+  </script>
+</body>
+</html>
