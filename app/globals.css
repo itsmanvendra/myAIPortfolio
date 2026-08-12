@@ -1,26 +1,193 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ---------------------------------------------------------------------------
+   Design tokens — from docs/CLAUDE_CODE_HANDOFF.md
+   `@theme` emits each value as a real CSS variable AND generates the matching
+   Tailwind utility, so the palette has a single source of truth.
+   --------------------------------------------------------------------------- */
+@theme {
+  /* Surfaces */
+  --color-ink: #070907;
+  --color-ink-soft: #0e120f;
+  --color-panel: #121713;
+  --color-panel-raised: #171d18;
+
+  /* Type */
+  --color-text: #edf5ee;
+  --color-muted: #9ba79d;
+  /* Handoff value #6e7970 measures ~4.15:1 on --color-ink, below the 4.5:1
+     floor, and it is used for 11-12px metadata. Tuned to ~5.7:1. */
+  --color-faint: #808c82;
+
+  /* Accent */
+  --color-signal: #b8ff63;
+  --color-signal-bright: #c7ff83;
+  --color-signal-soft: rgba(184, 255, 99, 0.12);
+  --color-signal-edge: rgba(184, 255, 99, 0.35);
+  --color-danger: #ff8b7a;
+
+  /* Hairlines */
+  --color-line: rgba(230, 239, 231, 0.14);
+  --color-line-strong: rgba(230, 239, 231, 0.24);
+  --color-line-hover: rgba(230, 239, 231, 0.42);
+
+  /* Light inversion, used by the second project visual */
+  --color-paper: #f4f2eb;
+  --color-paper-ink: #172019;
+  --color-paper-line: rgba(23, 32, 25, 0.16);
+
+  /* Radii — controls 12-15px, panels 20px, feature cards 30px */
+  --radius-control: 12px;
+  --radius-field: 15px;
+  --radius-panel: 20px;
+  --radius-feature: 30px;
+
+  /* Elevation */
+  --shadow-panel: 0 28px 80px rgba(0, 0, 0, 0.3);
+  --shadow-window: 0 18px 55px rgba(0, 0, 0, 0.35);
+
+  /* Type families */
+  --font-sans: var(--font-inter), ui-sans-serif, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* Editorial type scale. Each carries its own leading/tracking/weight. */
+  --text-hero: clamp(48px, 6.2vw, 84px);
+  --text-hero--line-height: 0.98;
+  --text-hero--letter-spacing: -0.065em;
+  --text-hero--font-weight: 650;
+
+  --text-hero-sm: clamp(44px, 14vw, 62px);
+  --text-hero-sm--line-height: 1;
+  --text-hero-sm--letter-spacing: -0.055em;
+  --text-hero-sm--font-weight: 650;
+
+  --text-display: clamp(44px, 7vw, 82px);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.06em;
+  --text-display--font-weight: 650;
+
+  --text-section: clamp(36px, 5vw, 60px);
+  --text-section--line-height: 1.04;
+  --text-section--letter-spacing: -0.05em;
+  --text-section--font-weight: 650;
+
+  --text-lede: clamp(17px, 1.8vw, 20px);
+  --text-lede--line-height: 1.65;
+
+  --text-meta: 11px;
+  --text-meta--line-height: 1.5;
+  --text-meta--letter-spacing: 0.06em;
+
+  --text-meta-lg: 12px;
+  --text-meta-lg--line-height: 1.5;
+  --text-meta-lg--letter-spacing: 0.08em;
+
+  /* Responsive tiers, matching the handoff exactly:
+     mobile 320-640 · tablet 641-900 · desktop 901+ */
+  --breakpoint-tablet: 641px;
+  --breakpoint-desktop: 901px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    /* 320px is the narrowest tier we support; stops layout collapse below it. */
+    min-width: 320px;
+    background:
+      radial-gradient(
+        circle at 78% 8%,
+        rgba(184, 255, 99, 0.07),
+        transparent 28rem
+      ),
+      var(--color-ink);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: var(--color-signal);
+    color: var(--color-ink);
+  }
+
+  /* Single visible focus treatment for every interactive element. */
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Content column: max 1180px with 20px desktop / 16px tablet / 12px mobile
+     gutters, mirroring the prototype's --page variable at each tier. */
+  .page-shell {
+    width: calc(100% - 24px);
+    margin-inline: auto;
+  }
+
+  @media (width >= 641px) {
+    .page-shell {
+      width: min(100% - 32px, 760px);
+    }
+  }
+
+  @media (width >= 901px) {
+    .page-shell {
+      width: min(1180px, calc(100% - 40px));
+    }
+  }
+
+  /* Faint code-grid backdrop behind the flagship project mock. */
+  .grid-canvas {
+    background:
+      linear-gradient(rgba(184, 255, 99, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(184, 255, 99, 0.04) 1px, transparent 1px),
+      #0d110e;
+    background-size: 28px 28px;
+  }
+
+  /* Horizontally scrollable prompt chips on mobile, without a visible bar. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Reduced motion: no reveals, no smooth scroll, no transitions.
+   `Reveal` also checks this in JS so it never animates at all. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
