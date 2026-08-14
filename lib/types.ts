@@ -201,4 +201,5 @@ export type AssistantState =
       sourceHref?: string;
     }
   | { kind: "unavailable"; question: string }
+  | { kind: "limited"; question: string; message: string }
   | { kind: "error"; message: string };

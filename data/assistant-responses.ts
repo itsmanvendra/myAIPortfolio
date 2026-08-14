@@ -44,8 +44,8 @@ export const suggestedQuestions: SuggestedQuestion[] = [
 /** Copy for unavailable and provider-error states. */
 export const fallbackCopy = {
   unavailable:
-    "I don’t have verified information about that yet. Ask about React, TypeScript, UI architecture, or the AI Developer Assistant instead.",
-  unavailableSource: "No matching source in verified portfolio data",
+    "I can only answer questions about Manvendra’s experience, projects, skills, and engineering work.",
+  unavailableSource: "No AI call was made",
   error: "Something went wrong reaching the assistant. Please try again.",
   errorSource: "Request failed",
 } as const;

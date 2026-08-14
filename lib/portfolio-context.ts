@@ -117,6 +117,14 @@ function sourceScore(source: PortfolioSource, questionTokens: string[]) {
   );
 }
 
+export function portfolioMatchScore(question: string) {
+  const questionTokens = tokens(question);
+  return portfolioSources.reduce(
+    (best, source) => Math.max(best, sourceScore(source, questionTokens)),
+    0,
+  );
+}
+
 /**
  * Lightweight retrieval is sufficient for this small, static portfolio. It
  * avoids a vector database while ensuring the model receives only relevant,

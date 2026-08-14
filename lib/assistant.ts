@@ -75,5 +75,9 @@ export async function streamQuestion(
     return { kind: "unavailable", question };
   }
 
+  if (answerKind === "limited") {
+    return { kind: "limited", question, message: answer };
+  }
+
   return { kind: "answered", question, answer, source, sourceHref };
 }

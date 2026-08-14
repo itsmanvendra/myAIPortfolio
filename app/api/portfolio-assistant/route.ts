@@ -1,12 +1,20 @@
+import { suggestedQuestions } from "@/data/assistant-responses";
 import {
   formatPortfolioContext,
   selectPortfolioSources,
   sourceHeader,
 } from "@/lib/portfolio-context";
+import { isPortfolioQuestion } from "@/lib/portfolio-assistant-guard";
+import {
+  applyQuotaHeaders,
+  DAILY_AI_LIMIT,
+  reserveAIQuota,
+} from "@/lib/portfolio-assistant-quota";
 import {
   localGroundedAnswer,
   portfolioInstructions,
 } from "@/lib/portfolio-assistant-server";
+import type { NextRequest } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -53,7 +61,7 @@ function answerResponse(
   answer: string,
   source: string,
   sourceHref: string,
-  kind: "answered" | "unavailable",
+  kind: "answered" | "unavailable" | "limited",
   mode: "local" | "openai" | "fallback",
 ) {
   return new Response(streamText(answer), {
@@ -130,7 +138,7 @@ function openAITextStream(upstream: ReadableStream<Uint8Array>) {
   });
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   if (isRateLimited(request)) {
     return Response.json(
       { error: "Too many questions. Please try again in a minute." },
@@ -157,6 +165,16 @@ export async function POST(request: Request) {
     );
   }
 
+  if (!isPortfolioQuestion(question)) {
+    return answerResponse(
+      "I can only answer questions about Manvendra’s experience, projects, skills, and engineering work.",
+      "No AI call was made",
+      "/#work",
+      "unavailable",
+      "local",
+    );
+  }
+
   const sources = selectPortfolioSources(question);
   const primarySourceHref =
     sources.find((source) => source.id !== "profile" && source.href)?.href ||
@@ -165,13 +183,34 @@ export async function POST(request: Request) {
   const localAnswer = localGroundedAnswer(question, sources);
   const apiKey = process.env.OPENAI_API_KEY;
 
-  if (!apiKey) {
+  const exactSuggestion = suggestedQuestions.some(
+    (item) => item.question.toLowerCase() === question.toLowerCase(),
+  );
+
+  if (!apiKey || exactSuggestion) {
     return answerResponse(
       localAnswer.answer,
       localAnswer.source,
       primarySourceHref,
       localAnswer.kind,
       "local",
+    );
+  }
+
+  const quota = await reserveAIQuota(request);
+
+  if (!quota.allowed) {
+    return applyQuotaHeaders(
+      answerResponse(
+        `You’ve reached today’s limit of ${DAILY_AI_LIMIT} AI questions. You can still use the suggested questions or explore the case studies, and the AI allowance resets daily.`,
+        "Daily AI question limit reached",
+        "/#work",
+        "limited",
+        "local",
+      ),
+      request,
+      quota,
+      false,
     );
   }
 
@@ -194,32 +233,49 @@ export async function POST(request: Request) {
     });
 
     if (!upstream.ok || !upstream.body) {
-      return answerResponse(
+      await quota.rollback();
+      return applyQuotaHeaders(
+        answerResponse(
+          localAnswer.answer,
+          `${localAnswer.source} (local fallback)`,
+          primarySourceHref,
+          localAnswer.kind,
+          "fallback",
+        ),
+        request,
+        quota,
+        false,
+      );
+    }
+
+    return applyQuotaHeaders(
+      new Response(openAITextStream(upstream.body), {
+        headers: {
+          "Cache-Control": "no-store",
+          "Content-Type": "text/plain; charset=utf-8",
+          "X-Assistant-Mode": "openai",
+          "X-Answer-Kind": "answered",
+          "X-Portfolio-Source": sourceHeader(sources),
+          "X-Portfolio-Source-Href": primarySourceHref,
+        },
+      }),
+      request,
+      quota,
+      true,
+    );
+  } catch {
+    await quota.rollback();
+    return applyQuotaHeaders(
+      answerResponse(
         localAnswer.answer,
         `${localAnswer.source} (local fallback)`,
         primarySourceHref,
         localAnswer.kind,
         "fallback",
-      );
-    }
-
-    return new Response(openAITextStream(upstream.body), {
-      headers: {
-        "Cache-Control": "no-store",
-        "Content-Type": "text/plain; charset=utf-8",
-        "X-Assistant-Mode": "openai",
-        "X-Answer-Kind": "answered",
-        "X-Portfolio-Source": sourceHeader(sources),
-        "X-Portfolio-Source-Href": primarySourceHref,
-      },
-    });
-  } catch {
-    return answerResponse(
-      localAnswer.answer,
-      `${localAnswer.source} (local fallback)`,
-      primarySourceHref,
-      localAnswer.kind,
-      "fallback",
+      ),
+      request,
+      quota,
+      false,
     );
   }
 }

@@ -42,9 +42,17 @@ function present(state: AssistantState) {
       };
     case "unavailable":
       return {
-        label: "Portfolio AI · No verified answer",
+        label: "Portfolio AI · Portfolio questions only",
         body: fallbackCopy.unavailable,
         source: fallbackCopy.unavailableSource,
+        sourceHref: undefined,
+        tone: "neutral" as const,
+      };
+    case "limited":
+      return {
+        label: "Portfolio AI · Daily limit reached",
+        body: state.message,
+        source: "Suggested questions remain available",
         sourceHref: undefined,
         tone: "neutral" as const,
       };
