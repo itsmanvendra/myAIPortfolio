@@ -12,6 +12,10 @@ const navLinks = [
   { href: "/#evidence", label: "Engineering" },
 ];
 
+const resumeLink = profile.links.find(
+  (link) => link.label === "Résumé" && link.verified,
+);
+
 export function SiteHeader() {
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -48,7 +52,7 @@ export function SiteHeader() {
           <span className="hidden tablet:inline">{profile.name}</span>
         </Link>
 
-        <div className="flex items-center gap-7">
+        <div className="flex items-center gap-2.5 desktop:gap-5">
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -60,11 +64,21 @@ export function SiteHeader() {
             </Link>
           ))}
 
+          {resumeLink ? (
+            <a
+              href={resumeLink.href}
+              download="Manvendra-Pratap-Singh-Resume.pdf"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-signal px-3.5 text-sm font-bold text-ink no-underline transition-colors hover:bg-signal-bright tablet:min-h-[38px]"
+            >
+              Résumé <span aria-hidden="true">↓</span>
+            </a>
+          ) : null}
+
           {/* The prototype pointed this at the footer; the about/contact
               section is what it actually promises. */}
           <Link
             href="/#about"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-3.5 text-sm text-text no-underline tablet:min-h-[38px]"
+            className="hidden min-h-11 items-center gap-2 rounded-full border border-line-strong px-3.5 text-sm text-text no-underline tablet:inline-flex tablet:min-h-[38px]"
           >
             <span
               aria-hidden="true"
@@ -74,10 +88,7 @@ export function SiteHeader() {
                   : "bg-faint"
               }`}
             />
-            <span className="tablet:hidden">SDE</span>
-            <span className="hidden tablet:inline">
-              {profile.availability.label}
-            </span>
+            <span>{profile.availability.label}</span>
           </Link>
         </div>
       </Container>

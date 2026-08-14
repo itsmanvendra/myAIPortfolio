@@ -2,8 +2,12 @@ import { AskPortfolioButton } from "@/components/ask-portfolio-button";
 import { Container } from "@/components/container";
 import { PortfolioAssistant } from "@/components/portfolio-assistant/portfolio-assistant";
 import { Reveal } from "@/components/reveal";
-import { ButtonArrow, ButtonLink } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import { profile } from "@/data/profile";
+
+const resumeLink = profile.links.find(
+  (link) => link.label === "Résumé" && link.verified,
+);
 
 export function Hero() {
   return (
@@ -31,9 +35,15 @@ export function Hero() {
 
         <div className="flex flex-wrap gap-3">
           <AskPortfolioButton />
-          <ButtonLink href="#work">
-            Explore selected work <ButtonArrow />
-          </ButtonLink>
+          {resumeLink ? (
+            <a
+              href={resumeLink.href}
+              download="Manvendra-Pratap-Singh-Resume.pdf"
+              className={buttonClasses()}
+            >
+              Download résumé <span aria-hidden="true">↓</span>
+            </a>
+          ) : null}
         </div>
       </Reveal>
 
